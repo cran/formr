@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Running R Inside Your formr Study</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Running R Inside Your formr Study</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(formr)</span></code></pre></div>
+<p>If you haven’t already, read the <a href="getting-started.html">Getting Started</a> guide for authentication
+basics.</p>
+<p>Most code in this vignette is meant to be <strong>pasted into a formr
+study</strong> (a calculate item or a label), where the server injects
+the run context and credentials. Those snippets are shown but not
+executed here. The local helper functions (<code>current()</code>,
+<code>first()</code>, <code>last()</code>, and JSON parsing), however,
+run anywhere — and are executed below.</p>
+<div id="why-run-r-inside-your-study" class="section level2">
+<h2>1. Why Run R Inside Your Study?</h2>
+<p>Running R code inside your formr study has always been possible —
+calculate items, showif conditions, and inline labels can already draw
+on the current participant’s own data. The V1 API
+<strong>broadens</strong> this to data from <em>other</em> participants.
+A calculate item can now ask “what did everyone else answer?” and
+branch, display, or store based on the answer. Here is what becomes
+possible:</p>
+<ul>
+<li><strong>Adapt in real time.</strong> Check what other participants
+have answered so far and branch, skip, or compute norms on the fly.</li>
+<li><strong>Balance experimental groups automatically.</strong> Count
+completions per condition and route each new participant to the smaller
+cell, compensating for differential attrition without manual
+intervention.</li>
+<li><strong>Synchronise participants.</strong> Poll the database for
+incoming sessions and advance a whole cohort at once — enabling live
+dyadic tasks, focus groups, or team exercises inside an asynchronous
+survey framework.</li>
+</ul>
+<p>All of these patterns are built on the same small set of tools:
+authentication, context variables, and a single data-fetching function.
+The walkthroughs in §4–§7 show each pattern from start to finish.</p>
+<p>These are just starting points — since you can run arbitrary R code,
+any server-side logic that benefits from cross-session data or further
+API functions is fair game.</p>
+</div>
+<div id="where-the-api-code-goes" class="section level2">
+<h2>2. Where the API Code Goes</h2>
+<p>The V1 API is called from <strong>calculate items</strong> — hidden
+fields that run R on the server between surveys. The results are then
+displayed or acted upon by two other mechanisms that already existed in
+formr.</p>
+<div id="a.-calculate-items-api-entry-point" class="section level3">
+<h3>A. Calculate Items (API Entry Point)</h3>
+<p>A calculate item evaluates an R expression when the participant
+reaches it. The last value is stored in the session data and can be used
+by later units (showif conditions, labels, other calculate items). This
+is where <code>formr_api_authenticate()</code> and
+<code>formr_api_fetch_results()</code> go.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Inside a calculate item&#39;s &quot;value&quot; field:</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">formr_api_authenticate</span>()</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>past <span class="ot">&lt;-</span> <span class="fu">formr_api_fetch_results</span>(.formr<span class="sc">$</span>run_name, <span class="at">item_names =</span> <span class="st">&quot;score&quot;</span>, <span class="at">join =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">mean</span>(past<span class="sc">$</span>score, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>Use calculate items for any logic that needs cross-session data:
+computing norms, generating tokens, processing JSON, or counting
+completions per experimental cell.</p>
+</div>
+<div id="b.-inline-r-in-labels-display-fetch" class="section level3">
+<h3>B. Inline R in Labels (Display + Fetch)</h3>
+<p>Labels render text and plots to the participant. They can call API
+functions just like calculate items —
+<code>formr_api_authenticate()</code> and
+<code>formr_api_fetch_results()</code> work here too.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># In a note item&#39;s label — fetch and display in one step:</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co"># ```{r, echo=FALSE, results=&#39;asis&#39;}</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co"># formr_api_authenticate()</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># scores &lt;- formr_api_fetch_results(.formr$run_name,</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#   item_names = &quot;engagement&quot;, join = TRUE)</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co"># cat(&quot;The sample mean is &quot;, mean(scores$engagement, na.rm = TRUE), &quot;.&quot;)</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co"># ```</span></span></code></pre></div>
+<p>Use <code>echo=FALSE</code> to hide the code and
+<code>results=&#39;asis&#39;</code> to print raw output. You can also render
+<code>ggplot2</code> charts this way (see the Group Norms walkthrough in
+§5).</p>
+<p>As a style choice, you can separate fetch logic into a calculate item
+and keep labels minimal — this makes studies easier to debug. But
+nothing prevents you from doing both in one label, as the Group Norms
+walkthrough in §5 does.</p>
+</div>
+<div id="c.-inline-r-in-choices-display" class="section level3">
+<h3>C. Inline R in Choices (Display)</h3>
+<p>Choice labels can also display dynamic content, useful when a
+dropdown menu should reflect live database contents.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Inside a mc_multiple choice option&#39;s label — fetch and display in one step:</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co"># ```{r}</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co"># formr_api_authenticate()</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co"># posts &lt;- formr_api_fetch_results(.formr$run_name, item_names = &quot;title&quot;, join = TRUE)</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co"># posts$title[1]</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co"># ```</span></span></code></pre></div>
+</div>
+</div>
+<div id="your-toolkit" class="section level2">
+<h2>3. Your Toolkit</h2>
+<p>Every piece of server-side R code needs the same few ingredients.</p>
+<div id="authentication" class="section level3">
+<h3>Authentication</h3>
+<p>Inside a run, credentials are injected automatically. Just call:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">formr_api_authenticate</span>()</span></code></pre></div>
+<p>The package detects <code>.formr$access_token</code> and
+<code>.formr$host</code> set by the server. The token is valid for the
+duration of the request and is revoked when the request finishes.</p>
+</div>
+<div id="run-context" class="section level3">
+<h3>Run Context</h3>
+<p>Two hidden variables are always available:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>.formr$run_name</code></td>
+<td>The name of the current run (e.g. <code>&quot;daily_diary&quot;</code>)</td>
+</tr>
+<tr class="even">
+<td><code>survey_run_sessions$session</code></td>
+<td>The current participant’s session code</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>run_name <span class="ot">&lt;-</span> .formr<span class="sc">$</span>run_name</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>user_session <span class="ot">&lt;-</span> survey_run_sessions<span class="sc">$</span>session</span></code></pre></div>
+<p>Use these to fetch the right data and associate new data with the
+right session, making your code portable across runs.</p>
+</div>
+<div id="fetching-data-from-other-surveys" class="section level3">
+<h3>Fetching Data from Other Surveys</h3>
+<p>The function for reading data <em>from within a run</em> is
+<code>formr_api_fetch_results()</code>. It differs from
+<code>formr_api_results()</code> in important ways:</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><code>formr_api_results()</code></th>
+<th><code>formr_api_fetch_results()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Auto-reverses items</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Auto-computes scales</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Returns processed data</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td><code>item_names</code> filter</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Default <code>run_name</code></td>
+<td><code>.formr$run_name</code></td>
+<td><code>.formr$run_name</code></td>
+</tr>
+<tr class="even">
+<td>Default <code>join</code></td>
+<td><code>TRUE</code></td>
+<td><code>FALSE</code></td>
+</tr>
+</tbody>
+</table>
+<p>Inside a run, you almost always want
+<code>formr_api_fetch_results()</code> — raw data without
+transformations is safer when you process it yourself.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">formr_api_fetch_results</span>(.formr<span class="sc">$</span>run_name,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">item_names =</span> <span class="fu">c</span>(<span class="st">&quot;name&quot;</span>, <span class="st">&quot;age&quot;</span>, <span class="st">&quot;score&quot;</span>), <span class="at">join =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>Always specify <code>item_names</code> to keep requests fast. The
+result is a tibble with one row per session and a column per requested
+item (plus a <code>session</code> column). If the same item name appears
+in multiple surveys, the survey name is prefixed.</p>
+</div>
+<div id="the-current-shorthand" class="section level3">
+<h3>The <code>current()</code> Shorthand</h3>
+<p>In showif conditions and value expressions, formr repeats items
+within a session. The helper <code>current(x)</code> returns the
+<strong>most recent submission</strong> of an item — the last element of
+the vector, which is always the current session’s value:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># formr repeats items within a session; current() returns the latest value.</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co"># Here is a participant&#39;s history of one menu item across repeats:</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>choice_history <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;option_a&quot;</span>, <span class="st">&quot;option_b&quot;</span>, <span class="st">&quot;option_a&quot;</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">current</span>(choice_history)                 <span class="co"># the current (most recent) selection</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;option_a&quot;</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co"># In a showif you would compare it directly, e.g.:</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="fu">current</span>(choice_history) <span class="sc">==</span> <span class="st">&quot;option_a&quot;</span>   <span class="co"># TRUE</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co"># first() and last() are siblings that drop missing values by default:</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="fu">first</span>(<span class="fu">c</span>(<span class="cn">NA</span>, <span class="dv">2</span>, <span class="dv">3</span>))   <span class="co"># 2</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; [1] 2</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="fu">last</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="cn">NA</span>))    <span class="co"># 2</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; [1] 2</span></span></code></pre></div>
+<p>This is cleaner than the equivalent base-R <code>x[length(x)]</code>
+pattern and makes your intent explicit. See <code>?current</code> for
+details.</p>
+<hr />
+</div>
+</div>
+<div id="walkthrough-participant-counter" class="section level2">
+<h2>4. Walkthrough: Participant Counter</h2>
+<p>The simplest complete example: greet each participant by their number
+in the study, using cross-session data.</p>
+<div id="run-structure" class="section level3">
+<h3>Run Structure</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Position</th>
+<th>Type</th>
+<th>Name</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10</td>
+<td>Survey</td>
+<td><code>register</code></td>
+<td>Collects participant’s name</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>Calculate</td>
+<td><code>participant_count</code></td>
+<td>Counts all registrations so far</td>
+</tr>
+<tr class="odd">
+<td>30</td>
+<td>Survey</td>
+<td><code>welcome</code></td>
+<td>Shows “You are participant #N”</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="calculate-participant_count" class="section level3">
+<h3>Calculate: <code>participant_count</code></h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">formr_api_authenticate</span>()</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>past <span class="ot">&lt;-</span> <span class="fu">formr_api_fetch_results</span>(.formr<span class="sc">$</span>run_name, <span class="at">item_names =</span> <span class="st">&quot;name&quot;</span>, <span class="at">join =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(past) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">nrow</span>(past) <span class="sc">+</span> <span class="dv">1</span> <span class="cf">else</span> <span class="dv">1</span></span></code></pre></div>
+</div>
+<div id="survey-welcome" class="section level3">
+<h3>Survey: <code>welcome</code></h3>
+<p>A note item with this label:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># ```{r, echo=FALSE, results=&#39;asis&#39;}</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co"># cat(&quot;## Welcome, Participant #&quot;, participant_count, &quot;\n\n&quot;, sep = &quot;&quot;)</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co"># cat(&quot;Please proceed with the study.&quot;)</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co"># ```</span></span></code></pre></div>
+</div>
+</div>
+<div id="walkthrough-real-time-group-norms" class="section level2">
+<h2>5. Walkthrough: Real-Time Group Norms</h2>
+<p><strong>Problem:</strong> A single score tells a participant nothing.
+Showing how they compare to the current sample (descriptive norms)
+increases engagement and provides real value.</p>
+<p><strong>Research context example:</strong> Occupational burnout
+surveys where participants see their score plotted against the
+organisational distribution in real time.</p>
+<div id="run-structure-1" class="section level3">
+<h3>Run Structure</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Position</th>
+<th>Type</th>
+<th>Name</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10</td>
+<td>Survey</td>
+<td><code>burnout</code></td>
+<td>Contains a regular item called <code>engagement</code></td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>Survey</td>
+<td><code>feedback</code></td>
+<td>Note item whose label fetches, plots, and displays</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>burnout</code> survey has a regular item called
+<code>engagement</code> where the participant enters their score. The
+feedback label does everything in one step — no separate calculate item
+needed, no data stored between units.</p>
+</div>
+<div id="survey-feedback-label" class="section level3">
+<h3>Survey: <code>feedback</code> (label)</h3>
+<p>A note item whose label fetches all engagement scores via the API and
+renders a ggplot comparing the current participant against the sample
+distribution:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># ```{r, echo=FALSE, results=&#39;asis&#39;, fig.width=6, fig.height=3}</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co"># library(ggplot2)</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co"># formr_api_authenticate()</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co"># # Fetch all participants&#39; engagement scores</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co"># all_scores &lt;- formr_api_fetch_results(.formr$run_name,</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#   item_names = &quot;engagement&quot;, join = TRUE)</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co"># # Current participant&#39;s own score — local, no API needed</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co"># my_engagement &lt;- current(burnout$engagement)</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co"># ggplot(all_scores, aes(x = engagement)) +</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#   geom_density(fill = &quot;grey70&quot;) +</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co">#   geom_vline(xintercept = my_engagement, colour = &quot;red&quot;, linewidth = 1) +</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co">#   labs(</span></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co">#     title = &quot;Your engagement score vs. the organisation&quot;,</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co">#     subtitle = paste0(&quot;Sample: &quot;, nrow(all_scores), &quot; colleagues&quot;),</span></span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a><span class="co">#     x = &quot;Engagement&quot;, y = &quot;&quot;</span></span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="co">#   ) +</span></span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a><span class="co">#   theme_minimal()</span></span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a><span class="co"># ```</span></span></code></pre></div>
+<p>Note two patterns worth reusing:</p>
+<ol style="list-style-type: decimal">
+<li>The current participant’s own score
+(<code>current(burnout$engagement)</code>) is available locally from the
+session — no API roundtrip needed.</li>
+<li>The API call (<code>formr_api_fetch_results</code>) only fetches
+what the label cannot already see: <em>other</em> participants’ data.
+This is one roundtrip, one OpenCPU session, and nothing stored in the
+database beyond what the <code>burnout</code> survey already saves.</li>
+</ol>
+<hr />
+</div>
+</div>
+<div id="walkthrough-dynamic-group-balancing" class="section level2">
+<h2>6. Walkthrough: Dynamic Group Balancing</h2>
+<p><strong>Problem:</strong> In field experiments, attrition often
+differs between conditions. Static random assignment at the start
+produces unequal cell sizes by the end. Manually monitoring and
+rebalancing is tedious and error-prone.</p>
+<p><strong>Solution:</strong> Count completed sessions per condition on
+every new entry and route the participant to the currently smaller
+group.</p>
+<div id="run-structure-2" class="section level3">
+<h3>Run Structure</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Position</th>
+<th>Type</th>
+<th>Name</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10</td>
+<td>Survey</td>
+<td><code>intake</code></td>
+<td>Baseline demographics</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>Calculate</td>
+<td><code>pick_condition</code></td>
+<td>Fetches prior completions, picks smaller group</td>
+</tr>
+<tr class="odd">
+<td>30</td>
+<td>Survey</td>
+<td><code>intervention_a</code></td>
+<td>Treatment module A (shown if condition == “A”)</td>
+</tr>
+<tr class="even">
+<td>40</td>
+<td>Survey</td>
+<td><code>intervention_b</code></td>
+<td>Treatment module B (shown if condition == “B”)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="calculate-pick_condition" class="section level3">
+<h3>Calculate: <code>pick_condition</code></h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">formr_api_authenticate</span>()</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co"># Fetch the condition assignments from all completed sessions</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>past <span class="ot">&lt;-</span> <span class="fu">formr_api_fetch_results</span>(.formr<span class="sc">$</span>run_name,</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="at">item_names =</span> <span class="st">&quot;assigned_condition&quot;</span>, <span class="at">join =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>count_a <span class="ot">&lt;-</span> <span class="fu">sum</span>(past<span class="sc">$</span>assigned_condition <span class="sc">==</span> <span class="st">&quot;A&quot;</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>count_b <span class="ot">&lt;-</span> <span class="fu">sum</span>(past<span class="sc">$</span>assigned_condition <span class="sc">==</span> <span class="st">&quot;B&quot;</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co"># Assign to the smaller group; break ties randomly</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="cf">if</span> (count_a <span class="sc">&lt;=</span> count_b) <span class="st">&quot;A&quot;</span> <span class="cf">else</span> <span class="st">&quot;B&quot;</span></span></code></pre></div>
+</div>
+<div id="showif-conditions" class="section level3">
+<h3>Showif conditions</h3>
+<p>Position 30 (<code>intervention_a</code>) showif:</p>
+<pre><code>current(pick_condition) == &quot;A&quot;</code></pre>
+<p>Position 40 (<code>intervention_b</code>) showif:</p>
+<pre><code>current(pick_condition) == &quot;B&quot;</code></pre>
+<hr />
+</div>
+</div>
+<div id="walkthrough-synchronising-with-a-waiting-room" class="section level2">
+<h2>7. Walkthrough: Synchronising with a Waiting Room</h2>
+<p><strong>Problem:</strong> Live dyadic tasks, focus groups, and team
+exercises require multiple participants to start a module
+simultaneously. Asynchronous survey frameworks let everyone progress at
+their own pace.</p>
+<p><strong>Solution:</strong> Trap early arrivals in a refresh loop,
+then advance the whole cohort at once via the API.</p>
+<div id="run-structure-3" class="section level3">
+<h3>Run Structure</h3>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Position</th>
+<th>Type</th>
+<th>Name</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10</td>
+<td>Survey</td>
+<td><code>lobby</code></td>
+<td>Intake survey</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>Survey</td>
+<td><code>waiting_room</code></td>
+<td>Auto-refreshing hold page (submit: 2000 ms)</td>
+</tr>
+<tr class="odd">
+<td>30</td>
+<td>SkipBackward</td>
+<td><code>loop_back</code></td>
+<td>Returns to position 20</td>
+</tr>
+<tr class="even">
+<td>40</td>
+<td>Survey</td>
+<td><code>dyadic_task</code></td>
+<td>The live interaction — only visible after release</td>
+</tr>
+</tbody>
+</table>
+<p>The waiting room survey has a single hidden submit button configured
+with <code>submit: 2000</code> in its survey settings, causing it to
+re-submit every 2 seconds. A SkipBackward unit (position 30) immediately
+sends the session back to position 20, creating a continuous loop.</p>
+<p>An <strong>administrator trigger</strong> (run manually or on a cron
+schedule) polls for queued sessions and releases them:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Admin trigger — run outside the study, on your local machine or a cron job</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">formr_api_authenticate</span>(<span class="at">host =</span> <span class="st">&quot;https://api.rforms.org&quot;</span>, <span class="at">account =</span> <span class="st">&quot;admin&quot;</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co"># Find sessions currently at the waiting room (position 20)</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>queued <span class="ot">&lt;-</span> <span class="fu">formr_api_sessions</span>(<span class="st">&quot;my-run-name&quot;</span>, <span class="at">active =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>waiting <span class="ot">&lt;-</span> queued<span class="sc">$</span>session[queued<span class="sc">$</span>position <span class="sc">==</span> <span class="dv">20</span>]</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(waiting) <span class="sc">&gt;=</span> <span class="dv">2</span>) {</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>  <span class="fu">formr_api_session_action</span>(<span class="st">&quot;my-run-name&quot;</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>    <span class="at">session_codes =</span> waiting, <span class="at">action =</span> <span class="st">&quot;move_to_position&quot;</span>, <span class="at">position =</span> <span class="dv">40</span>)</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>  <span class="fu">message</span>(<span class="st">&quot;Released &quot;</span>, <span class="fu">length</span>(waiting), <span class="st">&quot; participants to the dyadic task.&quot;</span>)</span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>}</span></code></pre></div>
+<p>After release, sessions land directly on position 40 (the
+<code>dyadic_task</code> survey), bypassing the SkipBackward loop.</p>
+</div>
+<div id="participant-experience" class="section level3">
+<h3>Participant experience</h3>
+<ol style="list-style-type: decimal">
+<li>Complete the lobby survey.</li>
+<li>Land on the waiting room — the page auto-re-submits every 2 s,
+keeping them in the loop.</li>
+<li>When the admin trigger finds enough participants, it moves them past
+the SkipBackward to the live task.</li>
+</ol>
+<hr />
+</div>
+</div>
+<div id="patterns-for-robust-code" class="section level2">
+<h2>8. Patterns for Robust Code</h2>
+<p>The walkthroughs above keep code minimal for clarity. When you adapt
+them to a real study, a few defensive habits will save you debugging
+time — code running inside formr runs on the server and a single
+unhandled error can break a participant’s flow.</p>
+<p><strong>Handling JSON data.</strong> formr handles JSON in three
+ways:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Automatic:</strong> When a calculate item returns a named
+list (like <code>list(my_score = ..., sample_n = ...)</code>), formr
+serialises it to JSON and stores it. You never write
+<code>toJSON()</code> for this — it just works.</li>
+<li><strong>Persistence:</strong> For complex state that must survive
+across OpenCPU requests (e.g., a balancing matrix or network adjacency
+list), use <code>jsonlite::toJSON(x, auto_unbox = TRUE)</code> to store
+it explicitly as a session variable, and
+<code>jsonlite::fromJSON()</code> to read it back in a later calculate
+item.</li>
+<li><strong>Parsing responses:</strong> API columns sometimes contain
+nested JSON (e.g., multi-select choices). Always wrap parsing in a
+<code>tryCatch</code>:</li>
+</ol>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>safe_parse_json <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="fu">tryCatch</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>    jsonlite<span class="sc">::</span><span class="fu">fromJSON</span>(x),</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>    <span class="at">error =</span> <span class="cf">function</span>(e) <span class="fu">list</span>()</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  )</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>}</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="fu">safe_parse_json</span>(<span class="st">&#39;{&quot;score&quot;: 5, &quot;label&quot;: &quot;high&quot;}&#39;</span>)   <span class="co"># parses to a list</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; $score</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; [1] 5</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt; $label</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt; [1] &quot;high&quot;</span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="fu">safe_parse_json</span>(<span class="st">&quot;not valid json&quot;</span>)                    <span class="co"># returns list(), no error</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt; list()</span></span></code></pre></div>
+<p><strong>Guard against empty results.</strong> Before processing
+fetched data, check that it has rows:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">formr_api_fetch_results</span>(.formr<span class="sc">$</span>run_name, <span class="at">item_names =</span> <span class="st">&quot;score&quot;</span>, <span class="at">join =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">nrow</span>(data) <span class="sc">==</span> <span class="dv">0</span> <span class="sc">||</span> <span class="fu">all</span>(<span class="fu">is.na</span>(data<span class="sc">$</span>score))) {</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  result <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>  result <span class="ot">&lt;-</span> <span class="fu">max</span>(data<span class="sc">$</span>score, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>}</span></code></pre></div>
+<p><strong>Use <code>item_names</code>.</strong> Always specify the
+exact columns you need when calling
+<code>formr_api_fetch_results()</code> inside a run. This keeps requests
+fast and avoids pulling unnecessary data.</p>
+<hr />
+</div>
+<div id="next-steps" class="section level2">
+<h2>Next Steps</h2>
+<ul>
+<li>The <a href="fetch-and-process-results.html">Fetch &amp; Process
+Results</a> vignette covers the downstream analysis pipeline.</li>
+<li>The <code>?formr_api_fetch_results</code> and
+<code>?formr_api_authenticate</code> help pages have the full parameter
+details.</li>
+<li>See <code>?current</code>, <code>?first</code>, and
+<code>?last</code> for the other shorthand helpers available inside a
+run.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
